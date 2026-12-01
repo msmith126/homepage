@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Gapminder · Madison Smith</title>
+    <style>
+      body {
+        margin: 0;
+        padding: 2rem 3rem;
+        font-family: "Inter", system-ui, sans-serif;
+        color: #1f1d1a;
+        background: #fff;
+      }
+
+      .home {
+        color: inherit;
+        font-weight: 500;
+        text-decoration: none;
+      }
+
+      .home:hover {
+        text-decoration: underline;
+      }
+
+      /* Chart on the left, color picker on the right */
+      .layout {
+        display: flex;
+        align-items: flex-start;
+        gap: 2rem;
+      }
+
+      /* Right-hand column holding both pickers */
+      .sidebar {
+        display: flex;
+        flex-direction: column;
+        gap: 1.5rem;
+      }
+
+      .sidebar h4 {
+        margin: 0 0 0.75rem;
+      }
+
+      .continent-option {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.25rem 0;
+        font: inherit;
+        color: inherit;
+        background: none;
+        border: none;
+        cursor: pointer;
+      }
+
+      /* Hidden continents fade out */
+      .continent-option[aria-pressed="false"] {
+        opacity: 0.35;
+      }
+
+      .dot {
+        width: 14px;
+        height: 14px;
+        border-radius: 50%;
+      }
+
+      .palette-option {
+        display: flex;
+        flex-direction: column;
+        gap: 0.4rem;
+        width: 100%;
+        margin-bottom: 0.5rem;
+        padding: 0.6rem 0.8rem;
+        font: inherit;
+        text-align: left;
+        background: #fff;
+        border: 1.5px solid #ddd;
+        border-radius: 6px;
+        cursor: pointer;
+      }
+
+      .palette-option:hover {
+        border-color: #aaa;
+      }
+
+      /* The one that's currently picked */
+      .palette-option[aria-pressed="true"] {
+        border-color: #1f1d1a;
+      }
+
+      .swatches {
+        display: flex;
+        gap: 3px;
+      }
+
+      .swatch {
+        width: 18px;
+        height: 18px;
+        border-radius: 3px;
+      }
+
+      .source {
+        margin-top: 1.5rem;
+        font-size: 0.8rem;
+        color: #808080;
+      }
+    </style>
+  </head>
+  <body>
+    <a class="home" href="../../">← Home</a>
+    <h1>Wealth and health</h1>
+    <h3>Life expectancy vs. GDP per capita</h3>
+    <div id="root"></div>
+    <p class="source">Source: Gapminder, 2007</p>
+
+    <script type="module" src="./main.tsx"></script>
+  </body>
+</html>
