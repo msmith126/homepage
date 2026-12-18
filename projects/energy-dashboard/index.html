@@ -39,8 +39,29 @@
         border-radius: 6px;
       }
 
+      /* Title on the left, any controls (like a dropdown) on the right */
+      .chart-card__header {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.5rem;
+        margin-bottom: 0.75rem;
+      }
+
       .chart-card h4 {
-        margin: 0 0 0.75rem;
+        margin: 0;
+      }
+
+      .year-picker {
+        display: flex;
+        align-items: center;
+        gap: 0.4rem;
+        font-size: 0.8rem;
+      }
+
+      .year-picker select {
+        font: inherit;
       }
 
       /* The box each chart measures and fills */
@@ -56,6 +77,28 @@
         color: #808080;
         background: #f5f5f5;
         border-radius: 4px;
+      }
+
+      /* Coloured squares naming each layer of a chart */
+      .legend {
+        display: flex;
+        flex-wrap: wrap;
+        align-content: flex-start;
+        gap: 0.25rem 1rem;
+        font-size: 0.8rem;
+        text-transform: capitalize;
+      }
+
+      .legend__item {
+        display: flex;
+        align-items: center;
+        gap: 0.35rem;
+      }
+
+      .legend__swatch {
+        width: 12px;
+        height: 12px;
+        border-radius: 2px;
       }
 
       .source {
@@ -78,10 +121,10 @@
   </head>
   <body>
     <a class="home" href="../../">← Home</a>
-    <h1>Energy dashboard</h1>
-    <h3>Energy sources across countries</h3>
+    <h1>Energy source across countries and time</h1>
+
     <div id="root"></div>
-    <p class="source">Source: TODO</p>
+    <p class="source">Source: Our World in Data</p>
 
     <script type="module" src="./main.tsx"></script>
   </body>
