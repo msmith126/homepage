@@ -1,0 +1,454 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Colormap maker · Madison Smith</title>
+    <style>
+      body {
+        margin: 0;
+        padding: 1.5rem 2.5rem 2rem;
+        font-family: "Inter", system-ui, sans-serif;
+        color: #1f1d1a;
+        /* Soft grey page, so the white panels stand out */
+        background: #f1f1ee;
+      }
+
+      /* Top bar: home link, then the title and what the page is for */
+      .home {
+        font-size: 0.9rem;
+        font-weight: 500;
+        color: #6b665e;
+        text-decoration: none;
+      }
+
+      .home:hover {
+        text-decoration: underline;
+      }
+
+      h1 {
+        margin: 0.6rem 0 0.2rem;
+        font-family: "Fraunces", Georgia, serif;
+        font-weight: 600;
+        font-size: 2.2rem;
+        letter-spacing: -0.01em;
+      }
+
+      .tagline {
+        margin: 0 0 1.5rem;
+        color: #6b665e;
+      }
+
+      h2,
+      h3 {
+        margin: 0;
+      }
+
+      /* The whole app: search on the left, everything else fills the rest */
+      .app {
+        display: grid;
+        grid-template-columns: 380px minmax(0, 1fr);
+        align-items: start;
+        gap: 1.5rem;
+      }
+
+      /* A white box. Every part of the app sits in one. */
+      .panel {
+        padding: 1.25rem;
+        background: #fff;
+        border-radius: 12px;
+        box-shadow:
+          0 1px 2px rgba(0, 0, 0, 0.06),
+          0 4px 16px rgba(0, 0, 0, 0.04);
+      }
+
+      .panel__heading {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 0.9rem;
+      }
+
+      .panel__heading--second {
+        margin-top: 1.5rem;
+      }
+
+      .panel h3 {
+        font-size: 0.8rem;
+        font-weight: 600;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: #6b665e;
+      }
+
+      /* Buttons and inputs share one look */
+      button,
+      input[type="search"],
+      select {
+        padding: 0.5rem 0.8rem;
+        font: inherit;
+        color: inherit;
+        background: #fff;
+        border: 1px solid #d9d7d2;
+        border-radius: 8px;
+      }
+
+      button {
+        cursor: pointer;
+      }
+
+      button:hover {
+        border-color: #a8a49c;
+      }
+
+      button.primary {
+        color: #fff;
+        background: #1f1d1a;
+        border-color: #1f1d1a;
+      }
+
+      button.primary:hover {
+        background: #3a3733;
+      }
+
+      /* Search panel: stays in view while the rest of the page scrolls */
+      .sidebar {
+        position: sticky;
+        top: 1.5rem;
+        max-height: calc(100vh - 3rem);
+        box-sizing: border-box;
+        overflow-y: auto;
+      }
+
+      /* Albums / Movies switch */
+      .kind-picker {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 4px;
+        padding: 4px;
+        margin-bottom: 0.9rem;
+        background: #f1f1ee;
+        border-radius: 10px;
+      }
+
+      .kind-picker button {
+        font-weight: 500;
+        color: #6b665e;
+        background: none;
+        border-color: transparent;
+      }
+
+      /* The side that's switched on */
+      .kind-picker button[aria-pressed="true"] {
+        color: #1f1d1a;
+        background: #fff;
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
+      }
+
+      .search-row {
+        display: flex;
+        gap: 0.5rem;
+      }
+
+      .search-row input {
+        flex: 1;
+        min-width: 0;
+      }
+
+      .suggestions {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.4rem;
+        margin-top: 0.9rem;
+        font-size: 0.8rem;
+        color: #6b665e;
+      }
+
+      .suggestions button {
+        padding: 0.2rem 0.65rem;
+        font-size: 0.8rem;
+        border-radius: 999px;
+      }
+
+      /* The box for pasting, dropping or choosing your own picture */
+      .own-image {
+        display: block;
+        margin-top: 1rem;
+        padding: 0.8rem 0.9rem;
+        font-size: 0.8rem;
+        line-height: 1.45;
+        color: #6b665e;
+        border: 1.5px dashed #c9c6bf;
+        border-radius: 10px;
+        cursor: pointer;
+      }
+
+      .own-image:hover {
+        border-color: #a8a49c;
+      }
+
+      .own-image strong {
+        color: #1f1d1a;
+      }
+
+      /* The real file input is hidden; the box around it does its job */
+      .own-image input {
+        display: none;
+      }
+
+      .message {
+        margin: 1rem 0 0;
+        font-size: 0.9rem;
+        color: #6b665e;
+      }
+
+      /* Search results: two covers per row */
+      .results {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        align-items: start;
+        gap: 0.6rem;
+        margin-top: 1rem;
+      }
+
+      .result {
+        display: flex;
+        flex-direction: column;
+        gap: 0.15rem;
+        padding: 0.4rem;
+        text-align: left;
+        border-color: transparent;
+      }
+
+      .result:hover {
+        background: #f7f7f5;
+        border-color: transparent;
+      }
+
+      /* The one that's currently picked */
+      .result[aria-pressed="true"] {
+        border-color: #1f1d1a;
+      }
+
+      .result img {
+        width: 100%;
+        aspect-ratio: 1;
+        object-fit: contain;
+        margin-bottom: 0.3rem;
+        background: #f1f1ee;
+        border-radius: 6px;
+      }
+
+      .result__title {
+        font-weight: 600;
+        font-size: 0.82rem;
+      }
+
+      .result__subtitle {
+        font-size: 0.78rem;
+        color: #6b665e;
+      }
+
+      /* Right-hand side: a wide panel on top, then two columns under it */
+      .output {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        align-items: start;
+        gap: 1.5rem;
+      }
+
+      .column {
+        display: grid;
+        gap: 1.5rem;
+      }
+
+      /* The chosen cover with its name, palette strip and settings */
+      .hero {
+        grid-column: 1 / -1;
+        display: flex;
+        gap: 1.75rem;
+      }
+
+      .hero img {
+        width: 240px;
+        height: 240px;
+        flex-shrink: 0;
+        object-fit: contain;
+        background: #f1f1ee;
+        border-radius: 8px;
+      }
+
+      .hero__body {
+        flex: 1;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+      }
+
+      .hero h2,
+      .hero__name {
+        font-family: "Fraunces", Georgia, serif;
+        font-size: 1.8rem;
+        font-weight: 700;
+        letter-spacing: -0.01em;
+      }
+
+      /* The typed-in name looks like a title, with a faint line to show it's editable */
+      .hero__name {
+        width: 100%;
+        box-sizing: border-box;
+        padding: 0;
+        color: inherit;
+        background: none;
+        border: none;
+        border-bottom: 1.5px dashed #c9c6bf;
+        outline: none;
+      }
+
+      .hero__name:focus {
+        border-bottom-color: #1f1d1a;
+      }
+
+      .hero__subtitle {
+        margin: 0.2rem 0 0;
+        color: #6b665e;
+      }
+
+      /* The whole palette as one bar of colour */
+      .strip {
+        display: flex;
+        height: 72px;
+        margin: auto 0;
+        overflow: hidden;
+        border-radius: 10px;
+        box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.08);
+      }
+
+      .strip div {
+        flex: 1;
+      }
+
+      .settings {
+        display: flex;
+        align-items: flex-end;
+        gap: 2rem;
+      }
+
+      .setting {
+        display: flex;
+        flex-direction: column;
+        gap: 0.35rem;
+        font-size: 0.85rem;
+        color: #6b665e;
+      }
+
+      .setting strong {
+        color: #1f1d1a;
+      }
+
+      .setting input[type="range"] {
+        width: 260px;
+        margin: 0;
+        height: 2.2rem;
+        accent-color: #1f1d1a;
+      }
+
+      /* As many swatches per row as fit */
+      .swatches {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+        gap: 0.9rem 0.7rem;
+      }
+
+      .swatch {
+        display: flex;
+        flex-direction: column;
+        font-size: 0.75rem;
+      }
+
+      .swatch__color {
+        height: 56px;
+        margin-bottom: 0.35rem;
+        border-radius: 8px;
+        box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.08);
+      }
+
+      .swatch__hex {
+        font-family: ui-monospace, Menlo, monospace;
+      }
+
+      .swatch__share {
+        color: #6b665e;
+      }
+
+      .copy-button {
+        padding: 0.25rem 0.7rem;
+        font-size: 0.8rem;
+      }
+
+      pre {
+        margin: 0;
+        padding: 0.9rem 1rem;
+        font-family: ui-monospace, Menlo, monospace;
+        font-size: 0.8rem;
+        line-height: 1.5;
+        /* Long lines wrap instead of running off the side */
+        white-space: pre-wrap;
+        word-break: break-word;
+        background: #f7f7f5;
+        border-radius: 8px;
+      }
+
+      /* The box the demo chart measures and fills */
+      .chart {
+        height: 420px;
+      }
+
+      .note {
+        font-size: 0.8rem;
+        color: #6b665e;
+      }
+
+      /* Shown on the right before anything has been picked */
+      .empty {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 320px;
+        color: #6b665e;
+      }
+
+      .source {
+        margin: 1.5rem 0 0;
+        font-size: 0.8rem;
+        color: #6b665e;
+      }
+
+      .source a {
+        color: inherit;
+      }
+    </style>
+  </head>
+  <body>
+    <a class="home" href="../../">← Home</a>
+    <h1>Colormap maker</h1>
+    <p class="tagline">
+      Turn an album cover or movie poster into a colour palette for your charts.
+    </p>
+    <div id="root"></div>
+    <p class="source">
+      Album covers from the
+      <a href="https://coverartarchive.org/" target="_blank" rel="noopener"
+        >Cover Art Archive</a
+      >, found through
+      <a href="https://musicbrainz.org/" target="_blank" rel="noopener"
+        >MusicBrainz</a
+      >, with the iTunes Search API as a backup. Movie posters from
+      <a href="https://www.wikipedia.org/" target="_blank" rel="noopener"
+        >Wikipedia</a
+      >.
+    </p>
+
+    <script type="module" src="./main.tsx"></script>
+  </body>
+</html>

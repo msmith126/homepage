@@ -214,6 +214,11 @@
         padding: 0 2rem 6rem;
       }
 
+      /* Less space under a section that has another one right below it */
+      .gallery--first {
+        padding-bottom: 3.5rem;
+      }
+
       .gallery__title {
         margin: 0 0 1.5rem;
         font-family: "Fraunces", Georgia, serif;
@@ -332,17 +337,35 @@
       </section>
     </main>
 
+    <section class="gallery gallery--first">
+      <h2 class="gallery__title">Personal Projects</h2>
+      <div class="gallery__grid" id="personal-projects"></div>
+    </section>
+
     <section class="gallery">
       <h2 class="gallery__title">D3 Projects</h2>
-      <div class="gallery__grid"></div>
+      <div class="gallery__grid" id="d3-projects"></div>
     </section>
 
     <script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
     <script>
       // To add a project: make a folder in projects/ with an index.html,
-      // then add an entry here. `thumb` is optional: put the screenshot in
-      // public/projects/<folder>/ so it gets copied into the deployed site.
-      const projects = [
+      // then add an entry to one of the two lists here. `thumb` is optional:
+      // put the screenshot in public/projects/<folder>/ so it gets copied
+      // into the deployed site.
+      const personalProjects = [
+        {
+          title: "Colormap maker",
+          description:
+            "Turn an album cover or movie poster into a colour palette.",
+          tags: ["app", "colour"],
+          folder: "colormap-maker",
+          // Uncomment once the screenshot is in public/projects/colormap-maker/
+          // thumb: "colormap-maker-thumb.png",
+        },
+      ];
+
+      const d3Projects = [
         {
           title: "Infectious diseases",
           description:
@@ -370,39 +393,45 @@
         },
       ];
 
-      d3.select(".gallery__grid")
-        .selectAll("a")
-        .data(projects)
-        .join("a")
-        .attr("class", "card")
-        .attr("href", (d) => `projects/${d.folder}/`)
-        .each(function (d) {
-          const card = d3.select(this);
+      // Fills one section of the page with a card per project
+      const drawCards = (grid, projects) => {
+        d3.select(grid)
+          .selectAll("a")
+          .data(projects)
+          .join("a")
+          .attr("class", "card")
+          .attr("href", (d) => `projects/${d.folder}/`)
+          .each(function (d) {
+            const card = d3.select(this);
 
-          if (d.thumb) {
-            card
-              .append("img")
-              .attr("class", "card__thumb")
-              .attr("src", `projects/${d.folder}/${d.thumb}`)
-              .attr("alt", "");
-          } else {
-            card
+            if (d.thumb) {
+              card
+                .append("img")
+                .attr("class", "card__thumb")
+                .attr("src", `projects/${d.folder}/${d.thumb}`)
+                .attr("alt", "");
+            } else {
+              card
+                .append("div")
+                .attr("class", "card__thumb")
+                .text("Preview coming soon");
+            }
+
+            const body = card.append("div").attr("class", "card__body");
+            body.append("h3").attr("class", "card__title").text(d.title);
+            body.append("p").attr("class", "card__desc").text(d.description);
+            body
               .append("div")
-              .attr("class", "card__thumb")
-              .text("Preview coming soon");
-          }
+              .attr("class", "card__tags")
+              .selectAll("span")
+              .data(d.tags)
+              .join("span")
+              .text((t) => t);
+          });
+      };
 
-          const body = card.append("div").attr("class", "card__body");
-          body.append("h3").attr("class", "card__title").text(d.title);
-          body.append("p").attr("class", "card__desc").text(d.description);
-          body
-            .append("div")
-            .attr("class", "card__tags")
-            .selectAll("span")
-            .data(d.tags)
-            .join("span")
-            .text((t) => t);
-        });
+      drawCards("#personal-projects", personalProjects);
+      drawCards("#d3-projects", d3Projects);
     </script>
 
     <script>
