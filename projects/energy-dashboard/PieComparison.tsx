@@ -1,13 +1,22 @@
 import { useState } from "react";
-import { arc, pie, sum, type PieArcDatum } from "d3";
+import { arc, format, pie, sum, type PieArcDatum } from "d3";
 import { sourceColors } from "./colors";
 import { fade, groupSources, sources, type EnergyRow } from "./energy";
 
 // One slice of a pie
 type Slice = { source: string; value: number };
 
-// Space kept free above each pie for its two dropdowns
-const controlsHeight = 60;
+// What one side of the comparison is showing
+type Choice = { country: string; year: number };
+
+// Space kept free above each pie for its title and two dropdowns
+const headerHeight = 84;
+
+// Space kept free below the pies for the note about totals
+const noteHeight = 40;
+
+// Width of the gap between the pies that holds the "vs"
+const vsWidth = 40;
 
 // Slices smaller than this share of the pie get no label, as it wouldn't fit
 const smallestLabelledShare = 0.06;
@@ -15,44 +24,48 @@ const smallestLabelledShare = 0.06;
 // Colours light enough that their label needs dark text instead of white
 const lightSources = ["renewables", "nuclear"];
 
+// 48515.3 -> "48,515"
+const formatTotal = format(",.0f");
+
+// The five layers of one row as pie slices, or null if the row is missing
+const toSlices = (row: EnergyRow | undefined): Slice[] | null => {
+  if (!row) return null;
+  const grouped = groupSources(row);
+  return sources.map((source) => ({
+    source,
+    value: grouped[source as "coal"],
+  }));
+};
+
 type PiePanelProps = {
   width: number;
   height: number;
-  data: EnergyRow[];
+  choice: Choice;
+  onChange: (choice: Choice) => void;
+  // The slices for this choice, or null when there is no data for it
+  slices: Slice[] | null;
   countries: string[];
   years: number[];
-  defaultCountry: string;
   hovered: string | null;
 };
 
-// One pie with its own country and year dropdowns
+// One pie with its title and its country and year dropdowns
 const PiePanel = ({
   width,
   height,
-  data,
+  choice,
+  onChange,
+  slices,
   countries,
   years,
-  defaultCountry,
   hovered,
 }: PiePanelProps) => {
-  // Each panel remembers its own choices, so the two pies are independent
-  const [country, setCountry] = useState(defaultCountry);
-  const [year, setYear] = useState(years[0]);
-
-  const svgHeight = height - controlsHeight;
+  const svgHeight = height - headerHeight;
   const radius = Math.min(width, svgHeight) / 2 - 4;
-
-  // The single row for this country and year. Some countries are missing years.
-  const row = data.find((d) => d.country === country && d.year === year);
 
   let chart = <p className="pie-empty">No data for this year</p>;
 
-  if (row) {
-    const grouped = groupSources(row);
-    const slices: Slice[] = sources.map((source) => ({
-      source,
-      value: grouped[source as "coal"],
-    }));
+  if (slices) {
     const total = sum(slices, (d) => d.value);
 
     // d3.pie works out the start and end angle of every slice.
@@ -110,29 +123,38 @@ const PiePanel = ({
 
   return (
     <div className="pie-panel" style={{ width }}>
-      <div className="pie-controls" style={{ height: controlsHeight }}>
-        <select
-          aria-label="Country"
-          value={country}
-          onChange={(event) => setCountry(event.target.value)}
-        >
-          {countries.map((c) => (
-            <option key={c} value={c}>
-              {c}
-            </option>
-          ))}
-        </select>
-        <select
-          aria-label="Year"
-          value={year}
-          onChange={(event) => setYear(Number(event.target.value))}
-        >
-          {years.map((y) => (
-            <option key={y} value={y}>
-              {y}
-            </option>
-          ))}
-        </select>
+      <div className="pie-header" style={{ height: headerHeight }}>
+        <div className="pie-title">
+          {choice.country} ({choice.year})
+        </div>
+        <div className="pie-controls">
+          <select
+            aria-label="Country"
+            value={choice.country}
+            onChange={(event) =>
+              onChange({ ...choice, country: event.target.value })
+            }
+          >
+            {countries.map((c) => (
+              <option key={c} value={c}>
+                {c}
+              </option>
+            ))}
+          </select>
+          <select
+            aria-label="Year"
+            value={choice.year}
+            onChange={(event) =>
+              onChange({ ...choice, year: Number(event.target.value) })
+            }
+          >
+            {years.map((y) => (
+              <option key={y} value={y}>
+                {y}
+              </option>
+            ))}
+          </select>
+        </div>
       </div>
       {chart}
     </div>
@@ -147,7 +169,7 @@ type PieComparisonProps = {
   hovered: string | null;
 };
 
-// Two pies side by side, each half the width of the card
+// Two pies side by side with a "vs" between them and their totals underneath
 export const PieComparison = ({
   width,
   height,
@@ -158,8 +180,33 @@ export const PieComparison = ({
   const countries = [...new Set(data.map((d) => d.country))].sort();
   const years = [...new Set(data.map((d) => d.year))].sort((a, b) => b - a);
 
-  const panelWidth = width / 2;
-  const panelHeight = height;
+  // What each side shows. Both start on the newest year.
+  const [left, setLeft] = useState<Choice>({
+    country: "China",
+    year: years[0],
+  });
+  const [right, setRight] = useState<Choice>({
+    country: "United States",
+    year: years[0],
+  });
+
+  // The single row for a choice. Some countries are missing years.
+  const findRow = (choice: Choice) =>
+    data.find((d) => d.country === choice.country && d.year === choice.year);
+
+  const leftSlices = toSlices(findRow(left));
+  const rightSlices = toSlices(findRow(right));
+
+  // "China (2024): 48,515 TWh"
+  const totalText = (choice: Choice, slices: Slice[] | null) => {
+    const amount = slices
+      ? `${formatTotal(sum(slices, (d) => d.value))} TWh`
+      : "no data";
+    return `${choice.country} (${choice.year}): ${amount}`;
+  };
+
+  const panelWidth = (width - vsWidth) / 2;
+  const panelHeight = height - noteHeight;
 
   return (
     <div>
@@ -167,22 +214,32 @@ export const PieComparison = ({
         <PiePanel
           width={panelWidth}
           height={panelHeight}
-          data={data}
+          choice={left}
+          onChange={setLeft}
+          slices={leftSlices}
           countries={countries}
           years={years}
-          defaultCountry="China"
           hovered={hovered}
         />
+        <div className="pie-vs" style={{ width: vsWidth }}>
+          vs
+        </div>
         <PiePanel
           width={panelWidth}
           height={panelHeight}
-          data={data}
+          choice={right}
+          onChange={setRight}
+          slices={rightSlices}
           countries={countries}
           years={years}
-          defaultCountry="United States"
           hovered={hovered}
         />
       </div>
+      <p className="pie-note" style={{ height: noteHeight }}>
+        <strong>Total energy use</strong>
+        <span>{totalText(left, leftSlices)}</span>
+        <span>{totalText(right, rightSlices)}</span>
+      </p>
     </div>
   );
 };

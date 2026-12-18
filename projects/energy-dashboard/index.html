@@ -106,13 +106,42 @@
         display: flex;
       }
 
-      /* A pie's country and year dropdowns, centred above it */
+      /* Title and dropdowns above each pie */
+      .pie-header {
+        text-align: center;
+      }
+
+      .pie-title {
+        margin-bottom: 0.35rem;
+        font-weight: 600;
+      }
+
+      /* A pie's country and year dropdowns, centred under its title */
       .pie-controls {
         display: flex;
         flex-wrap: wrap;
-        align-content: flex-start;
         justify-content: center;
         gap: 0.4rem;
+        font-size: 0.8rem;
+      }
+
+      /* The "vs" in the gap between the two pies */
+      .pie-vs {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 600;
+        color: #808080;
+      }
+
+      /* Totals for both sides, under the pies */
+      .pie-note {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: flex-end;
+        justify-content: center;
+        gap: 0 1.25rem;
+        margin: 0;
         font-size: 0.8rem;
       }
 
