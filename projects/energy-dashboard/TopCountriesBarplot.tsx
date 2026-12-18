@@ -1,13 +1,14 @@
 import { max, scaleBand, scaleLinear, stack, sum } from "d3";
 import { sourceColors } from "./colors";
-import { groupSources, sources, type EnergyRow, type GroupedRow } from "./energy";
-import { Legend, legendHeight } from "./Legend";
+import { fade, groupSources, sources, type EnergyRow, type GroupedRow } from "./energy";
 
 type TopCountriesBarplotProps = {
   width: number;
   height: number;
   // Every country's row for the one year being shown
   data: EnergyRow[];
+  // The source hovered in the page legend, or null
+  hovered: string | null;
 };
 
 // The left margin leaves room for the country names
@@ -20,8 +21,9 @@ export const TopCountriesBarplot = ({
   width,
   height,
   data,
+  hovered,
 }: TopCountriesBarplotProps) => {
-  const svgHeight = height - legendHeight;
+  const svgHeight = height;
   const boundsWidth = width - margin.left - margin.right;
   const boundsHeight = svgHeight - margin.top - margin.bottom;
 
@@ -45,7 +47,11 @@ export const TopCountriesBarplot = ({
     .nice();
 
   const allRects = series.map((layer) => (
-    <g key={layer.key} fill={sourceColors[layer.key]}>
+    <g
+      key={layer.key}
+      fill={sourceColors[layer.key]}
+      opacity={fade(layer.key, hovered)}
+    >
       {layer.map((d) => (
         <rect
           key={d.data.country}
@@ -96,7 +102,6 @@ export const TopCountriesBarplot = ({
 
   return (
     <div>
-      <Legend />
       <svg width={width} height={svgHeight}>
         <g transform={`translate(${margin.left}, ${margin.top})`}>
           {xAxis}

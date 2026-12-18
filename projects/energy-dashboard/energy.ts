@@ -34,3 +34,8 @@ export const groupSources = (d: EnergyRow) => ({
 
 // What groupSources returns
 export type GroupedRow = ReturnType<typeof groupSources>;
+
+// How see-through a source should be drawn. While one source is hovered in the
+// legend, every other source fades so the hovered one stands out.
+export const fade = (source: string, hovered: string | null) =>
+  hovered === null || hovered === source ? 1 : 0.2;

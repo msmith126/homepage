@@ -1,14 +1,24 @@
 import { sourceColors } from "./colors";
-import { sources } from "./energy";
+import { fade, sources } from "./energy";
 
-// Space each chart keeps free for the legend
-export const legendHeight = 44;
+type LegendProps = {
+  // The source the mouse is over right now, or null if there isn't one
+  hovered: string | null;
+  // Called with a source when the mouse moves onto it, and null when it leaves
+  onHover: (source: string | null) => void;
+};
 
-// A row of coloured squares naming each energy source
-export const Legend = () => (
-  <div className="legend" style={{ height: legendHeight }}>
+// The one legend for the whole page. Hovering a source highlights it in every chart.
+export const Legend = ({ hovered, onHover }: LegendProps) => (
+  <div className="legend">
     {sources.map((source) => (
-      <span key={source} className="legend__item">
+      <span
+        key={source}
+        className="legend__item"
+        style={{ opacity: fade(source, hovered) }}
+        onMouseEnter={() => onHover(source)}
+        onMouseLeave={() => onHover(null)}
+      >
         <span
           className="legend__swatch"
           style={{ background: sourceColors[source] }}

@@ -1,18 +1,24 @@
 import { area, extent, max, scaleLinear, stack } from "d3";
 import { sourceColors } from "./colors";
-import { groupSources, sources, type EnergyRow, type GroupedRow } from "./energy";
-import { Legend, legendHeight } from "./Legend";
+import { fade, groupSources, sources, type EnergyRow, type GroupedRow } from "./energy";
 
 type StackedAreaChartProps = {
   width: number;
   height: number;
   data: EnergyRow[];
+  // The source hovered in the page legend, or null
+  hovered: string | null;
 };
 
 const margin = { top: 20, right: 10, bottom: 25, left: 40 };
 
-export const StackedAreaChart = ({ width, height, data }: StackedAreaChartProps) => {
-  const svgHeight = height - legendHeight;
+export const StackedAreaChart = ({
+  width,
+  height,
+  data,
+  hovered,
+}: StackedAreaChartProps) => {
+  const svgHeight = height;
   const boundsWidth = width - margin.left - margin.right;
   const boundsHeight = svgHeight - margin.top - margin.bottom;
 
@@ -52,6 +58,7 @@ export const StackedAreaChart = ({ width, height, data }: StackedAreaChartProps)
       key={layer.key}
       d={areaBuilder(layer) ?? undefined}
       fill={sourceColors[layer.key]}
+      opacity={fade(layer.key, hovered)}
     />
   ));
 
@@ -97,7 +104,6 @@ export const StackedAreaChart = ({ width, height, data }: StackedAreaChartProps)
 
   return (
     <div>
-      <Legend />
       <svg width={width} height={svgHeight}>
         <g transform={`translate(${margin.left}, ${margin.top})`}>
           <text x={-margin.left} y={-8} fontSize={12} fill="#808080">

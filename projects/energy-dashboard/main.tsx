@@ -1,11 +1,14 @@
 import { useState } from "react";
 import { createRoot } from "react-dom/client";
 import { ChartCard } from "./ChartCard";
+import { Legend } from "./Legend";
+import { PieComparison } from "./PieComparison";
+import { ShareLineChart } from "./ShareLineChart";
 import { StackedAreaChart } from "./StackedAreaChart";
 import { TopCountriesBarplot } from "./TopCountriesBarplot";
 import { data } from "./data";
 
-// Chart 1 shows the whole world, which the dataset includes as its own "country"
+// Charts 1 and 3 show the whole world, which the dataset includes as its own "country"
 const worldData = data.filter((d) => d.country === "World");
 
 // Chart 2 compares real countries, so the World total is left out
@@ -14,26 +17,26 @@ const countryData = data.filter((d) => d.country !== "World");
 // Every year in the data, newest first, for the dropdown
 const years = [...new Set(data.map((d) => d.year))].sort((a, b) => b - a);
 
-// Stand-in until the real chart exists. Shows the size the chart will get.
-const Placeholder = ({ width, height }: { width: number; height: number }) => (
-  <div className="placeholder">
-    {Math.round(width)} × {Math.round(height)}
-  </div>
-);
-
 const App = () => {
   // The year picked in chart 2's dropdown. Starts on the newest year.
   const [year, setYear] = useState(years[0]);
+
+  // The source the mouse is over in the legend. Every chart gets this, so they
+  // can all highlight the same source at once. null means nothing is hovered.
+  const [hovered, setHovered] = useState<string | null>(null);
 
   const yearData = countryData.filter((d) => d.year === year);
 
   return (
     <div className="dashboard">
-      {/* Swap each <Placeholder> for a chart component, e.g.
-          <Lineplot width={width} height={height} data={data} /> */}
       <ChartCard title="World energy use by source">
         {(width, height) => (
-          <StackedAreaChart width={width} height={height} data={worldData} />
+          <StackedAreaChart
+            width={width}
+            height={height}
+            data={worldData}
+            hovered={hovered}
+          />
         )}
       </ChartCard>
       <ChartCard
@@ -55,14 +58,35 @@ const App = () => {
         }
       >
         {(width, height) => (
-          <TopCountriesBarplot width={width} height={height} data={yearData} />
+          <TopCountriesBarplot
+            width={width}
+            height={height}
+            data={yearData}
+            hovered={hovered}
+          />
         )}
       </ChartCard>
-      <ChartCard title="Chart 3">
-        {(width, height) => <Placeholder width={width} height={height} />}
+      {/* Sits between the two rows of charts, in the middle of the page */}
+      <Legend hovered={hovered} onHover={setHovered} />
+      <ChartCard title="Share of world energy by source">
+        {(width, height) => (
+          <ShareLineChart
+            width={width}
+            height={height}
+            data={worldData}
+            hovered={hovered}
+          />
+        )}
       </ChartCard>
-      <ChartCard title="Chart 4">
-        {(width, height) => <Placeholder width={width} height={height} />}
+      <ChartCard title="Energy mix, a side by side comparison">
+        {(width, height) => (
+          <PieComparison
+            width={width}
+            height={height}
+            data={countryData}
+            hovered={hovered}
+          />
+        )}
       </ChartCard>
     </div>
   );
