@@ -19,9 +19,9 @@ const noteHeight = 40;
 const vsWidth = 40;
 
 // Slices smaller than this share of the pie get no label, as it wouldn't fit
-const smallestLabelledShare = 0.06;
+const smallestLabeledShare = 0.06;
 
-// Colours light enough that their label needs dark text instead of white
+// Colors light enough that their label needs dark text instead of white
 const lightSources = ["renewables", "nuclear"];
 
 // 48515.3 -> "48,515"
@@ -99,7 +99,7 @@ const PiePanel = ({
                   stroke="#fff"
                   strokeWidth={1.5}
                 />
-                {share >= smallestLabelledShare && (
+                {share >= smallestLabeledShare && (
                   <text
                     x={labelX}
                     y={labelY}

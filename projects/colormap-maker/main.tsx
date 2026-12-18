@@ -337,7 +337,7 @@ const App = () => {
               <div className="settings">
                 <label className="setting">
                   <span>
-                    Colours <strong>{count}</strong>
+                    Colors <strong>{count}</strong>
                   </span>
                   <input
                     type="range"

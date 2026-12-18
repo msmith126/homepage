@@ -23,7 +23,7 @@ const makeSampleData = (): Point[] => {
   for (let i = 0; i < 160; i++) {
     const x = random() * 10;
     const y = x * 0.6 + random() * 5;
-    // The colour follows x and y, so it sweeps across the chart
+    // The color follows x and y, so it sweeps across the chart
     points.push({ x, y, value: x + y + random() * 2 });
   }
   return points;
@@ -42,7 +42,7 @@ export const DemoChart = ({ width, height, colors }: DemoChartProps) => {
 
   const [lowest, highest] = extent(sampleData, (d) => d.value);
 
-  // Splits the values into as many equal steps as there are colours, the way
+  // Splits the values into as many equal steps as there are colors, the way
   // a matplotlib ListedColormap does
   const colorScale = scaleQuantize<string>()
     .domain([lowest ?? 0, highest ?? 1])
@@ -96,7 +96,7 @@ export const DemoChart = ({ width, height, colors }: DemoChartProps) => {
     </g>
   ));
 
-  // The colour bar: one block per colour, first colour at the bottom
+  // The color bar: one block per color, first color at the bottom
   const blockHeight = boundsHeight / colors.length;
   const colorBar = colors.map((color, i) => (
     <rect

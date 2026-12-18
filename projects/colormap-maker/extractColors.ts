@@ -1,15 +1,15 @@
-// A colour as [red, green, blue], each 0 to 255
+// A color as [red, green, blue], each 0 to 255
 export type Rgb = [number, number, number];
 
-// One colour of the finished palette
+// One color of the finished palette
 export type PaletteColor = {
   hex: string;
   rgb: Rgb;
-  // What fraction of the picture is this colour (0 to 1)
+  // What fraction of the picture is this color (0 to 1)
   share: number;
 };
 
-// The picture is shrunk to this size before reading it. Colours barely change
+// The picture is shrunk to this size before reading it. Colors barely change
 // and there are far fewer pixels to sort through.
 const sampleSize = 120;
 
@@ -27,7 +27,7 @@ export const loadImage = (url: string) =>
     image.src = url;
   });
 
-// Draw the picture on a hidden canvas and read every pixel's colour
+// Draw the picture on a hidden canvas and read every pixel's color
 export const readPixels = (image: HTMLImageElement): Rgb[] => {
   const scale = sampleSize / Math.max(image.width, image.height);
   const width = Math.max(1, Math.round(image.width * scale));
@@ -52,23 +52,23 @@ export const readPixels = (image: HTMLImageElement): Rgb[] => {
   return pixels;
 };
 
-// How bright a colour looks, 0 (black) to 255 (white)
+// How bright a color looks, 0 (black) to 255 (white)
 export const brightness = ([r, g, b]: Rgb) => 0.299 * r + 0.587 * g + 0.114 * b;
 
 const toHex = (rgb: Rgb) =>
   "#" + rgb.map((v) => Math.round(v).toString(16).padStart(2, "0")).join("");
 
-// How far apart two colours are
+// How far apart two colors are
 const distance = (a: Rgb, b: Rgb) =>
   (a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2 + (a[2] - b[2]) ** 2;
 
-// Group the pixels into `count` colours with k-means clustering, the same idea
+// Group the pixels into `count` colors with k-means clustering, the same idea
 // as the original Python script:
-//   1. start with `count` guesses for the colours
+//   1. start with `count` guesses for the colors
 //   2. give every pixel to the guess it is closest to
 //   3. move each guess to the average of the pixels it was given
 //   4. repeat 2 and 3 a few times
-// The result is ordered from most common colour to least common.
+// The result is ordered from most common color to least common.
 export const extractColors = (pixels: Rgb[], count: number): PaletteColor[] => {
   if (pixels.length === 0) return [];
 
@@ -82,7 +82,7 @@ export const extractColors = (pixels: Rgb[], count: number): PaletteColor[] => {
     centers.push([...sorted[position]]);
   }
 
-  // How many pixels belong to each centre
+  // How many pixels belong to each center
   let sizes: number[] = [];
 
   for (let round = 0; round < rounds; round++) {
@@ -90,7 +90,7 @@ export const extractColors = (pixels: Rgb[], count: number): PaletteColor[] => {
     sizes = centers.map(() => 0);
 
     for (const pixel of pixels) {
-      // Find the closest centre to this pixel
+      // Find the closest center to this pixel
       let closest = 0;
       let closestDistance = Infinity;
       for (let c = 0; c < centers.length; c++) {
@@ -107,7 +107,7 @@ export const extractColors = (pixels: Rgb[], count: number): PaletteColor[] => {
       sizes[closest] += 1;
     }
 
-    // Move each centre to the average of its pixels
+    // Move each center to the average of its pixels
     centers = centers.map((center, c) =>
       sizes[c] === 0
         ? center
@@ -121,7 +121,7 @@ export const extractColors = (pixels: Rgb[], count: number): PaletteColor[] => {
       rgb,
       share: sizes[c] / pixels.length,
     }))
-    // A centre that ended up with no pixels isn't a real colour in the picture
+    // A center that ended up with no pixels isn't a real color in the picture
     .filter((color) => color.share > 0)
     .sort((a, b) => b.share - a.share);
 };
